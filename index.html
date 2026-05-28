@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magoosh Style Flashcards - Phrasal Verbs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Magoosh-inspired Academic Theme & Times New Roman */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: #f4f7f6;
+            color: #333333;
+        }
+
+        /* 3D Flip Card Styles */
+        .flashcard-container {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            margin: 0 auto;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 12px;
+        }
+
+        .flashcard.flipped {
+            transform: rotateX(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background: white;
+            border: 2px solid #e2e8f0;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        .card-back {
+            background: #ffffff;
+            transform: rotateX(180deg);
+            border-top: 6px solid #0f766e; /* Magoosh green accent */
+        }
+
+        /* Timer Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 999px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: #0f766e;
+            transition: width 1s linear;
+        }
+
+        .progress-bar.warning {
+            background-color: #eab308;
+        }
+
+        .progress-bar.danger {
+            background-color: #ef4444;
+        }
+
+        /* Buttons */
+        .btn-magoosh {
+            background-color: #0f766e;
+            color: white;
+            transition: all 0.2s;
+        }
+        .btn-magoosh:hover {
+            background-color: #115e59;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-outline {
+            border: 2px solid #0f766e;
+            color: #0f766e;
+            transition: all 0.2s;
+        }
+        .btn-outline:hover {
+            background-color: #f0fdfa;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header & Timer Section -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
+        <div class="max-w-5xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <h1 class="text-2xl font-bold text-teal-800"><i class="fas fa-graduation-cap mr-2"></i>M5.8 Phrasal Verbs Mastery</h1>
+                    <p class="text-sm text-gray-500 italic">Teacher Hasan | Chalermkwansatree School</p>
+                </div>
+                
+                <div class="flex items-center gap-6 bg-slate-50 px-6 py-2 rounded-lg border border-slate-200">
+                    <div class="text-center">
+                        <p class="text-xs text-gray-500 uppercase tracking-wider font-bold mb-1">Time Remaining</p>
+                        <div class="text-3xl font-bold text-slate-700 font-mono tracking-tight" id="timer-display">10:00</div>
+                    </div>
+                    <button id="start-timer-btn" class="text-teal-700 hover:text-teal-900 focus:outline-none" title="Play/Pause Timer">
+                        <i class="fas fa-play text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="mt-4 progress-bar-container">
+                <div id="timer-progress" class="progress-bar" style="width: 100%;"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4">
+        
+        <!-- Flashcard Area -->
+        <div class="w-full max-w-3xl">
+            
+            <div class="flex justify-between items-center mb-4 px-2">
+                <span class="text-sm font-bold text-gray-500 uppercase tracking-wider" id="card-category">Category</span>
+                <span class="text-sm font-bold bg-teal-100 text-teal-800 py-1 px-3 rounded-full" id="card-counter">Card 1 / 30</span>
+            </div>
+
+            <div class="flashcard-container" onclick="flipCard()">
+                <div class="flashcard" id="flashcard">
+                    <!-- Front -->
+                    <div class="card-face card-front">
+                        <p class="text-gray-400 mb-4 italic">Click to flip / คลิกเพื่อดูความหมาย</p>
+                        <h2 class="text-5xl md:text-6xl font-bold text-slate-800 text-center" id="card-front-text">feel down</h2>
+                    </div>
+                    <!-- Back -->
+                    <div class="card-face card-back flex flex-col justify-between">
+                        <div class="w-full text-center flex-grow flex flex-col justify-center">
+                            <h3 class="text-3xl font-bold text-teal-700 mb-2" id="card-back-en">To feel sad.</h3>
+                            <h4 class="text-2xl font-bold text-gray-800 mb-6" id="card-back-th">รู้สึกเศร้า</h4>
+                            
+                            <div class="bg-slate-50 p-4 rounded-lg border border-slate-100 text-left w-full">
+                                <p class="text-lg text-slate-600 mb-1"><strong>Ex:</strong> <span id="card-ex-en">I feel down today because of the rain.</span></p>
+                                <p class="text-lg text-slate-500 italic"><span id="card-ex-th">วันนี้ฉันรู้สึกเศร้าเพราะฝนตก</span></p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-400 mt-4"><i class="fas fa-undo mr-1"></i> Click to flip back</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex justify-center items-center gap-4 mt-8">
+                <button onclick="prevCard()" class="btn-outline px-6 py-3 rounded-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-chevron-left"></i> Prev
+                </button>
+                <button onclick="shuffleCards()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-3 rounded-lg transition-colors" title="Shuffle Cards">
+                    <i class="fas fa-random"></i>
+                </button>
+                <button onclick="nextCard()" class="btn-magoosh px-6 py-3 rounded-lg font-bold flex items-center gap-2">
+                    Next <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer Action -->
+    <footer class="bg-white border-t border-gray-200 py-8 mt-auto">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h3 class="text-xl font-bold text-slate-800 mb-2">Ready to test your knowledge?</h3>
+            <p class="text-gray-600 mb-6 italic">Download the offline understanding check worksheet for your class.</p>
+            <button onclick="generateWordDoc()" class="bg-blue-800 hover:bg-blue-900 text-white px-8 py-4 rounded-lg font-bold text-lg shadow-lg transition-all flex items-center justify-center gap-3 mx-auto">
+                <i class="fas fa-file-word text-2xl"></i> Download Grading Report & Quiz (.doc)
+            </button>
+        </div>
+    </footer>
+
+    <!-- Timer End Modal -->
+    <div id="timer-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white p-8 rounded-xl shadow-2xl max-w-sm w-full text-center">
+            <i class="fas fa-stopwatch text-5xl text-teal-600 mb-4"></i>
+            <h2 class="text-3xl font-bold mb-2">Time's Up!</h2>
+            <p class="text-gray-600 mb-6 text-lg">You've completed your 10-minute flashcard study session.</p>
+            <button onclick="closeModal()" class="btn-magoosh w-full py-3 rounded-lg font-bold text-lg">Continue Studying</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Extraction
+        const cardData = [
+            { front: "feel down", en: "To feel sad.", th: "รู้สึกเศร้า", exEn: "I feel down today because of the rain.", exTh: "วันนี้ฉันรู้สึกเศร้าเพราะฝนตก", category: "Emotions / อารมณ์" },
+            { front: "cheer up", en: "To become happier.", th: "สดใสขึ้น", exEn: "Cheer up! Tomorrow will be better.", exTh: "ร่าเริงหน่อย! พรุ่งนี้จะดีกว่าเดิม", category: "Emotions / อารมณ์" },
+            { front: "get along with", en: "To have a good relationship.", th: "เข้ากันได้ดี", exEn: "I get along with my classmates.", exTh: "ฉันเข้ากันได้ดีกับเพื่อนร่วมชั้น", category: "Emotions / อารมณ์" },
+            { front: "run into", en: "To meet by chance.", th: "บังเอิญเจอ", exEn: "I ran into my teacher at the mall.", exTh: "ฉันบังเอิญเจอคุณครูที่ห้าง", category: "Social / สังคม" },
+            { front: "catch up", en: "To share recent news.", th: "อัปเดตข่าวกัน", exEn: "Let's catch up over coffee.", exTh: "มาคุยอัปเดตกันที่ร้านกาแฟ", category: "Social / สังคม" },
+            { front: "come across", en: "To find by chance.", th: "บังเอิญพบ", exEn: "I came across an old photo.", exTh: "ฉันบังเอิญเจอรูปเก่า", category: "Social / สังคม" },
+            { front: "end up", en: "To finally arrive at.", th: "ลงเอย", exEn: "We ended up at a Thai restaurant.", exTh: "พวกเราลงเอยที่ร้านอาหารไทย", category: "Plans / แผน" },
+            { front: "put off", en: "To postpone.", th: "เลื่อน", exEn: "We put off the trip due to rain.", exTh: "เราเลื่อนการเดินทางเพราะฝน", category: "Plans / แผน" },
+            { front: "look forward to", en: "To anticipate.", th: "ตั้งตารอ", exEn: "I look forward to seeing you.", exTh: "ฉันตั้งตารอที่จะได้พบคุณ", category: "Plans / แผน" },
+            { front: "figure out", en: "To solve.", th: "คิดออก", exEn: "I figured out the math problem.", exTh: "ฉันคิดโจทย์คณิตออกแล้ว", category: "Problems / ปัญหา" },
+            { front: "give up", en: "To quit trying.", th: "ยอมแพ้", exEn: "Don't give up on your dreams.", exTh: "อย่ายอมแพ้กับความฝัน", category: "Problems / ปัญหา" },
+            { front: "point out", en: "To highlight.", th: "ชี้ให้เห็น", exEn: "She pointed out my mistake kindly.", exTh: "เธอชี้ข้อผิดพลาดของฉันอย่างนุ่มนวล", category: "Problems / ปัญหา" },
+            { front: "break down", en: "To stop working.", th: "พังเสีย", exEn: "The car broke down on the way.", exTh: "รถพังกลางทาง", category: "Bonus / เสริม" },
+            { front: "hang out", en: "To spend time casually.", th: "ใช้เวลาเล่นกัน", exEn: "We hung out at the park.", exTh: "พวกเราเที่ยวเล่นที่สวน", category: "Bonus / เสริม" },
+            { front: "turn down", en: "To refuse.", th: "ปฏิเสธ", exEn: "He turned down the offer.", exTh: "เขาปฏิเสธข้อเสนอ", category: "Bonus / เสริม" },
+            { front: "feel down", en: "Synonym: 'feel blue'.", th: "คำพ้อง: 'feel blue'", exEn: "She feels blue today.", exTh: "วันนี้เธอเศร้า", category: "Review / ทบทวน" },
+            { front: "cheer up", en: "Imperative form often used.", th: "มักใช้ในรูปคำสั่ง", exEn: "Cheer up, buddy!", exTh: "ร่าเริงหน่อย เพื่อน!", category: "Review / ทบทวน" },
+            { front: "get along with", en: "Often + 'people'.", th: "มักตามด้วย 'people'", exEn: "He gets along with everyone.", exTh: "เขาเข้ากับทุกคนได้", category: "Review / ทบทวน" },
+            { front: "run into", en: "Past form: 'ran into'.", th: "อดีตคือ 'ran into'", exEn: "I ran into trouble.", exTh: "ฉันเจอปัญหา", category: "Review / ทบทวน" },
+            { front: "catch up", en: "Often + 'on news'.", th: "มักตามด้วย 'on news'", exEn: "Let me catch up on the news.", exTh: "ขอตามข่าวก่อน", category: "Review / ทบทวน" },
+            { front: "come across", en: "Can mean 'seem'.", th: "อาจหมายว่า 'ดูเหมือน'", exEn: "He comes across as kind.", exTh: "เขาดูใจดี", category: "Review / ทบทวน" },
+            { front: "end up", en: "Often + -ing.", th: "มักตามด้วย -ing", exEn: "We ended up watching a movie.", exTh: "เราลงเอยด้วยการดูหนัง", category: "Review / ทบทวน" },
+            { front: "put off", en: "Followed by -ing.", th: "ตามด้วย -ing", exEn: "Don't put off studying.", exTh: "อย่าผัดวันอ่านหนังสือ", category: "Review / ทบทวน" },
+            { front: "look forward to", en: "Followed by -ing/noun.", th: "ตามด้วย -ing/นาม", exEn: "Looking forward to your reply.", exTh: "รอคำตอบของคุณ", category: "Review / ทบทวน" },
+            { front: "figure out", en: "Separable.", th: "แยกได้", exEn: "I'll figure it out.", exTh: "ฉันจะคิดมันออก", category: "Review / ทบทวน" },
+            { front: "give up", en: "Often + -ing.", th: "มักตามด้วย -ing", exEn: "I gave up smoking.", exTh: "ฉันเลิกสูบบุหรี่", category: "Review / ทบทวน" },
+            { front: "point out", en: "Followed by 'that'.", th: "ตามด้วย 'that'", exEn: "She pointed out that I was late.", exTh: "เธอชี้ว่าฉันมาสาย", category: "Review / ทบทวน" },
+            { front: "Mixed Practice 1", en: "Compose sentence.", th: "ฝึกผสมคำ", exEn: "I ran into Mai, we caught up, and I'm looking forward to seeing her.", exTh: "ฉันบังเอิญเจอใหม่ เราอัปเดตข่าว และฉันตั้งตารอจะเจอเธออีก", category: "Practice / ฝึก" },
+            { front: "Mixed Practice 2", en: "Compose sentence.", th: "ฝึกผสมคำ", exEn: "I felt down, but my friends cheered me up.", exTh: "ฉันรู้สึกเศร้า แต่เพื่อนทำให้ฉันสดใสขึ้น", category: "Practice / ฝึก" },
+            { front: "Mixed Practice 3", en: "Compose sentence.", th: "ฝึกผสมคำ", exEn: "We put off the picnic and ended up watching films.", exTh: "เราเลื่อนปิกนิก และลงเอยด้วยการดูหนัง", category: "Practice / ฝึก" }
+        ];
+
+        let cards = [...cardData];
+        let currentIndex = 0;
+
+        // UI Elements
+        const cardFrontText = document.getElementById('card-front-text');
+        const cardBackEn = document.getElementById('card-back-en');
+        const cardBackTh = document.getElementById('card-back-th');
+        const cardExEn = document.getElementById('card-ex-en');
+        const cardExTh = document.getElementById('card-ex-th');
+        const cardCategory = document.getElementById('card-category');
+        const cardCounter = document.getElementById('card-counter');
+        const flashcardElement = document.getElementById('flashcard');
+
+        function renderCard() {
+            const card = cards[currentIndex];
+            cardFrontText.textContent = card.front;
+            cardBackEn.textContent = card.en;
+            cardBackTh.textContent = card.th;
+            cardExEn.textContent = card.exEn;
+            cardExTh.textContent = card.exTh;
+            cardCategory.textContent = card.category;
+            cardCounter.textContent = `Card ${currentIndex + 1} / ${cards.length}`;
+            
+            // Always ensure card is showing front when rendering new
+            flashcardElement.classList.remove('flipped');
+        }
+
+        function flipCard() {
+            flashcardElement.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % cards.length;
+            flashcardElement.classList.remove('flipped');
+            setTimeout(renderCard, 200); // Wait for flip animation before changing text
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            flashcardElement.classList.remove('flipped');
+            setTimeout(renderCard, 200);
+        }
+
+        function shuffleCards() {
+            for (let i = cards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cards[i], cards[j]] = [cards[j], cards[i]];
+            }
+            currentIndex = 0;
+            renderCard();
+        }
+
+        // Initialize First Card
+        renderCard();
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipCard();
+            } else if (e.code === 'ArrowRight') {
+                nextCard();
+            } else if (e.code === 'ArrowLeft') {
+                prevCard();
+            }
+        });
+
+        // Timer Logic (10 Minutes = 600 Seconds)
+        const TOTAL_SECONDS = 600;
+        let timeRemaining = TOTAL_SECONDS;
+        let timerInterval;
+        let timerRunning = false;
+
+        const timerDisplay = document.getElementById('timer-display');
+        const progressBar = document.getElementById('timer-progress');
+        const startTimerBtn = document.getElementById('start-timer-btn');
+        const timerIcon = startTimerBtn.querySelector('i');
+
+        function updateTimerUI() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            const percentage = (timeRemaining / TOTAL_SECONDS) * 100;
+            progressBar.style.width = `${percentage}%`;
+
+            if (percentage <= 25 && percentage > 10) {
+                progressBar.classList.add('warning');
+            } else if (percentage <= 10) {
+                progressBar.classList.remove('warning');
+                progressBar.classList.add('danger');
+                timerDisplay.classList.add('text-red-600');
+            }
+        }
+
+        function toggleTimer() {
+            if (timerRunning) {
+                clearInterval(timerInterval);
+                timerIcon.classList.remove('fa-pause');
+                timerIcon.classList.add('fa-play');
+                timerRunning = false;
+            } else {
+                if (timeRemaining <= 0) timeRemaining = TOTAL_SECONDS; // Reset if finished
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerUI();
+                    
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        timerRunning = false;
+                        timerIcon.classList.remove('fa-pause');
+                        timerIcon.classList.add('fa-play');
+                        document.getElementById('timer-modal').classList.remove('hidden');
+                    }
+                }, 1000);
+                timerIcon.classList.remove('fa-play');
+                timerIcon.classList.add('fa-pause');
+                timerRunning = true;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('timer-modal').classList.add('hidden');
+        }
+
+        startTimerBtn.addEventListener('click', toggleTimer);
+
+
+        // Generate Word Document (Understanding Check + Grading Report)
+        function generateWordDoc() {
+            const header = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' 
+                      xmlns:w='urn:schemas-microsoft-com:office:word' 
+                      xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>Phrasal Verbs Understanding Check</title>
+                    <style>
+                        body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; }
+                        h1 { text-align: center; color: #0f766e; font-size: 18pt; margin-bottom: 5px; }
+                        h2 { text-align: center; font-size: 14pt; font-weight: normal; margin-top: 0; margin-bottom: 20px; color: #555; }
+                        .student-info { margin-bottom: 30px; font-weight: bold; }
+                        .section-title { font-weight: bold; font-size: 14pt; margin-top: 20px; margin-bottom: 10px; border-bottom: 1px solid #000; padding-bottom: 5px; }
+                        .question { margin-bottom: 15px; }
+                        .blank { display: inline-block; width: 150px; border-bottom: 1px solid #000; }
+                        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+                        td { padding: 8px; vertical-align: top; }
+                        .page-break { page-break-before: always; }
+                        .key-title { color: #d97706; }
+                    </style>
+                </head>
+                <body>
+            `;
+
+            const content = `
+                <h1>M5.8 Phrasal Verbs - Midterm Lesson 2</h1>
+                <h2>Understanding Check & Grading Report (Teacher Hasan)</h2>
+                
+                <div class="student-info">
+                    <p>Name: _____________________________________________ Class: M5.8 No: _______</p>
+                    <p>Score: _________ / 15</p>
+                </div>
+
+                <div class="section-title">Part 1: Matching (5 Points)</div>
+                <p><i>Match the phrasal verb on the left with its correct meaning on the right by writing the letter in the blank.</i></p>
+                <table>
+                    <tr>
+                        <td width="10%">1. ____</td>
+                        <td width="30%"><strong>put off</strong></td>
+                        <td width="10%">A.</td>
+                        <td width="50%">To quit trying or stop doing something.</td>
+                    </tr>
+                    <tr>
+                        <td>2. ____</td>
+                        <td><strong>figure out</strong></td>
+                        <td>B.</td>
+                        <td>To meet someone by chance.</td>
+                    </tr>
+                    <tr>
+                        <td>3. ____</td>
+                        <td><strong>run into</strong></td>
+                        <td>C.</td>
+                        <td>To delay or postpone an event.</td>
+                    </tr>
+                    <tr>
+                        <td>4. ____</td>
+                        <td><strong>look forward to</strong></td>
+                        <td>D.</td>
+                        <td>To understand or solve a problem.</td>
+                    </tr>
+                    <tr>
+                        <td>5. ____</td>
+                        <td><strong>give up</strong></td>
+                        <td>E.</td>
+                        <td>To be excited about a future event.</td>
+                    </tr>
+                </table>
+
+                <div class="section-title">Part 2: Fill in the Blanks (5 Points)</div>
+                <p><i>Choose the correct phrasal verb to complete the sentences. Change the tense if necessary.</i></p>
+                <p style="text-align: center; font-weight: bold; padding: 10px; border: 1px dashed #000;">
+                    cheer up &nbsp;&nbsp;|&nbsp;&nbsp; catch up &nbsp;&nbsp;|&nbsp;&nbsp; get along with &nbsp;&nbsp;|&nbsp;&nbsp; end up &nbsp;&nbsp;|&nbsp;&nbsp; come across
+                </p>
+                <div class="question">6. I was cleaning my room when I <span class="blank"></span> an old photograph of us.</div>
+                <div class="question">7. It was raining heavily, so we <span class="blank"></span> staying at home instead of going to the park.</div>
+                <div class="question">8. Don't be sad about the exam score! Let's get some ice cream to <span class="blank"></span> you <span class="blank" style="width: 50px;"></span>.</div>
+                <div class="question">9. My sister and I never argue. We <span class="blank"></span> each other very well.</div>
+                <div class="question">10. We haven't seen each other for months! Let's grab coffee and <span class="blank"></span>.</div>
+
+                <div class="section-title">Part 3: Sentence Creation (5 Points)</div>
+                <p><i>Write your own sentences using the following phrasal verbs.</i></p>
+                <div class="question">11. <strong>feel down</strong>: ______________________________________________________________________</div>
+                <br>
+                <div class="question">12. <strong>point out</strong>: ______________________________________________________________________</div>
+
+                <br>
+                <div style="border: 1px solid #000; padding: 15px; margin-top: 30px;">
+                    <strong>Teacher's Feedback / Remarks:</strong><br><br><br><br>
+                </div>
+
+                <!-- ANSWER KEY PAGE -->
+                <div class="page-break"></div>
+                <h1 class="key-title">Teacher's Answer Key</h1>
+                <div class="section-title">Part 1: Matching</div>
+                <p>1. C (put off = postpone)</p>
+                <p>2. D (figure out = solve/understand)</p>
+                <p>3. B (run into = meet by chance)</p>
+                <p>4. E (look forward to = anticipate)</p>
+                <p>5. A (give up = quit)</p>
+
+                <div class="section-title">Part 2: Fill in the Blanks</div>
+                <p>6. came across (Needs past tense)</p>
+                <p>7. ended up (Needs past tense)</p>
+                <p>8. cheer (you) up</p>
+                <p>9. get along with</p>
+                <p>10. catch up</p>
+                
+                <div class="section-title">Part 3: Sentence Creation</div>
+                <p><i>Answers will vary. Award points for correct grammar and clear understanding of the idiomatic meaning.</i></p>
+            `;
+
+            const footer = "</body></html>";
+            const sourceHTML = header + content + footer;
+            
+            // Create Blob and Download
+            const blob = new Blob(['\ufeff', sourceHTML], {
+                type: 'application/msword'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Phrasal_Verbs_Grading_Report_M58.doc';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+    </script>
+</body>
+</html>
